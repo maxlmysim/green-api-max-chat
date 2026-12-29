@@ -81,7 +81,7 @@ it('подтверждает события по одному после обр�
     { result: true },
   )
   const onMessage = vi.fn()
-  http.mockImplementation(() => new Promise(() => {}))
+  http.mockImplementation(async () => new Response(''))
   void listen(make(), controller.signal, onMessage, vi.fn())
   await vi.advanceTimersByTimeAsync(5000)
   expect(onMessage).toHaveBeenCalledOnce()
@@ -89,5 +89,24 @@ it('подтверждает события по одному после обр�
     http.mock.calls.filter(([, init]) => init.method === 'DELETE').map(([url]) => url.split('/').pop()),
   ).toEqual(['77', '78'])
   expect(onMessage.mock.invocationCallOrder[0]).toBeLessThan(http.mock.invocationCallOrder[4])
+  const before = http.mock.calls.length
+  controller.abort()
+  await vi.advanceTimersByTimeAsync(35000)
+  expect(http.mock.calls).toHaveLength(before)
+})
+
+it('после ошибки подтверждения повторяет опрос с задержкой', async () => {
+  vi.useFakeTimers()
+  const controller = new AbortController()
+  const item = { receiptId: 1, body: event }
+  respond(item, { result: false }, item, { result: true })
+  const status = vi.fn()
+  void listen(make(), controller.signal, vi.fn(), status)
+  await vi.advanceTimersByTimeAsync(999)
+  expect(http).toHaveBeenCalledTimes(2)
+  expect(status.mock.calls[0][0]).toMatch(/подтвердить/)
+  await vi.advanceTimersByTimeAsync(5)
+  expect(http).toHaveBeenCalledTimes(4)
+  expect(status).toHaveBeenLastCalledWith('')
   controller.abort()
 })

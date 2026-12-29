@@ -53,6 +53,7 @@ function Login({ start }: { start: (api: Api | null) => void }) {
         <label htmlFor="id">idInstance</label>
         <input
           id="id"
+          readOnly={busy}
           name="idInstance"
           inputMode="numeric"
           placeholder="Например, 3100000001"
@@ -62,6 +63,7 @@ function Login({ start }: { start: (api: Api | null) => void }) {
         <div className="secret">
           <input
             id="token"
+            readOnly={busy}
             name="apiTokenInstance"
             type={visible ? 'text' : 'password'}
             placeholder="Токен доступа"
@@ -82,6 +84,7 @@ function Login({ start }: { start: (api: Api | null) => void }) {
             Адрес API <ChevronDown size={16} />
           </summary>
           <input
+            readOnly={busy}
             name="apiUrl"
             aria-label="apiUrl"
             type="text"
@@ -151,8 +154,8 @@ function Dialog({
     area.style.height = area.scrollHeight + 'px'
   }, [chat.draft])
   useEffect(() => {
-    if (!chat.sending && matchMedia('(min-width: 761px)').matches) field.current?.focus()
-  }, [chat.sending])
+    if (matchMedia('(min-width: 761px)').matches) field.current?.focus()
+  }, [])
   return (
     <>
       <header>
@@ -191,6 +194,7 @@ function Dialog({
           className="composer"
           onSubmit={(e) => {
             e.preventDefault()
+            field.current?.focus()
             send()
           }}
         >
@@ -290,8 +294,8 @@ function Room({ api, logout }: { api: Api | null; logout: () => void }) {
           <button
             className="icon new"
             disabled={checking}
-            aria-label="Новый чат"
-            title="Новый чат"
+            aria-label={creating ? 'Закрыть форму' : 'Новый чат'}
+            title={creating ? 'Закрыть форму' : 'Новый чат'}
             onClick={() => {
               fail('')
               show(!creating)

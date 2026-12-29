@@ -14,6 +14,8 @@ try {
   const queue = [],
     deleted = [],
     sent = []
+  let queueError = true
+  let releaseSend
   let authorized = false,
     reject = true
   await page.route('**/*', async (route) => {
@@ -32,9 +34,14 @@ try {
       case 'sendMessage':
         sent.push(req.postDataJSON())
         if (reject) return route.abort()
-        json = { idMessage: '123456789' }
+        if (sent.length === 3)
+          await new Promise((resolve) => {
+            releaseSend = resolve
+          })
+        json = { idMessage: String(sent.length) }
         break
       case 'receiveNotification':
+        if (queueError) return route.fulfill({ status: 400, json: {} })
         json = queue[0] ?? null
         break
       case 'deleteNotification':
@@ -83,6 +90,10 @@ try {
   await text('Авторизуйте инстанс MAX в кабинете GREEN-API.').waitFor()
   authorized = true
   await click('Подключиться')
+  await page.getByText(/webhookUrl/).waitFor()
+  await page.getByLabel('Номер получателя').click({ timeout: 1500 })
+  queueError = false
+  await page.getByText(/webhookUrl/).waitFor({ state: 'hidden' })
   const create = async (phone) => {
     await page.getByLabel('Номер получателя').fill(phone)
     await click('Создать чат')
@@ -129,6 +140,16 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 50))
   assert.deepEqual(deleted, [1, 2])
   assert.equal(await page.getByRole('log').getByText('Ответ из MAX').count(), 1)
+  await field.fill('Проверка фокуса')
+  await field.press('Enter')
+  await click('Новый чат')
+  const phone = page.getByLabel('Номер получателя')
+  await phone.fill('7999')
+  releaseSend()
+  await page.getByRole('log').getByText('Проверка фокуса').waitFor()
+  await page.keyboard.type('0000002')
+  assert.equal(await phone.inputValue(), '79990000002')
+  assert.equal(await field.inputValue(), '')
   await click('Выйти')
   assert.equal(await page.getByLabel('apiTokenInstance').inputValue(), '')
   assert.deepEqual(errors, [])

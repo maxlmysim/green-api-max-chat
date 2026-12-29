@@ -199,6 +199,7 @@ aside,
   min-width: 0;
 }
 aside {
+  overflow: auto;
   border-right: 1px solid #e6e9f2;
 }
 header,
@@ -331,6 +332,8 @@ footer button {
 .conversation header {
   box-shadow: 0 1px 5px #27366b0d;
   font-size: 16px;
+}
+.conversation:has(~ .badge) header {
   padding-right: 215px;
 }
 .conversation .avatar {
@@ -362,7 +365,7 @@ footer button {
 }
 .day,
 .hint {
-  background: #273c7b66;
+  background: #3047799e;
   color: white;
   padding: 5px 13px;
   width: fit-content;
@@ -381,6 +384,7 @@ footer button {
   text-align: center;
 }
 .bubble {
+  display: flow-root;
   width: fit-content;
   max-width: 76%;
   border-radius: 18px 18px 18px 5px;
@@ -452,15 +456,19 @@ textarea {
 .composer small {
   align-self: center;
 }
-.status,
+.room:has(.status) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.status {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  border-radius: 0;
+}
 .badge {
   position: fixed;
   right: 18px;
-  top: 75px;
-  max-width: 90%;
-  box-shadow: 0 2px 12px #334a9019;
-}
-.badge {
   top: 21px;
   background: #eef4ff;
   color: #2761c7;
@@ -531,9 +539,6 @@ textarea {
   textarea {
     font-size: 16px;
   }
-  aside {
-    overflow: auto;
-  }
   nav {
     flex: 1 0 90px;
   }
@@ -551,11 +556,4 @@ textarea {
   textarea {
     max-height: 72px;
   }
-}
-.bubble {
-  display: flow-root;
-}
-.day,
-.hint {
-  background: #3047799e;
 }
