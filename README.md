@@ -2,7 +2,7 @@
 
 Минимальный клиент для личных текстовых сообщений на React и TypeScript. Чат открывается по номеру телефона. Входящие сообщения появляются без перезагрузки, а черновики сохраняются при переключении между чатами.
 
-[Вход](screenshots/login.png) · [Чат на компьютере](screenshots/desktop.png) · [Чат на телефоне](screenshots/mobile.png)
+[Открыть демо](https://maxlmysim.github.io/green-api-max-chat/) · [Вход](screenshots/login.png) · [Чат на компьютере](screenshots/desktop.png) · [Чат на телефоне](screenshots/mobile.png)
 
 ## Локальный запуск
 
